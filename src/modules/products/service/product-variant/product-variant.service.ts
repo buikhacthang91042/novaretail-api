@@ -146,6 +146,7 @@ export class ProductVariantService {
           select: {
             attribute: {
               select: {
+                id: true,
                 name: true,
                 code: true,
               },
