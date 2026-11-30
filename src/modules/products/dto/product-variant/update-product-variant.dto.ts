@@ -9,8 +9,9 @@ import {
   ValidateNested,
 } from 'class-validator';
 import { ProductVariantStatus } from './get-product-variant-query.dto';
-import { AttributeDto, Trim } from './create-product-variant.dto';
+import { AttributeDto } from './create-product-variant.dto';
 import { Type } from 'class-transformer';
+import { Trim } from 'src/shared/common';
 
 export class UpdateProductVariantDto {
   @Trim()

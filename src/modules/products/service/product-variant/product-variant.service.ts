@@ -234,7 +234,7 @@ export class ProductVariantService {
         data: {
           name: body.name,
           sku: body.sku,
-          barcode: body.barcode,
+          barcode: body.barcode || null,
           costPrice: body.costPrice,
           sellingPrice: body.sellingPrice,
           productId: body.productId,
@@ -290,7 +290,7 @@ export class ProductVariantService {
                 },
               })
             : null,
-          body.barcode !== undefined && body.barcode !== null
+          body.barcode
             ? this.prisma.productVariant.findFirst({
                 where: {
                   id: { not: id },
@@ -375,7 +375,7 @@ export class ProductVariantService {
       }
       const fieldsChange = {
         ...(body.barcode !== undefined && {
-          barcode: body.barcode,
+          barcode: body.barcode || null,
         }),
         ...(body.sku !== undefined && {
           sku: body.sku,

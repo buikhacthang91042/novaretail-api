@@ -9,7 +9,7 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
-import { Trim } from './create-product-variant.dto';
+import { Trim } from 'src/shared/common';
 
 export enum ProductVariantStatus {
   ACTIVE = 'ACTIVE',

@@ -5,6 +5,8 @@ import { ProductService } from './service/product/product.service';
 import { JwtModule } from '@nestjs/jwt';
 import { ProductVariantController } from './controller/product-variant/product-variant-controller';
 import { ProductVariantService } from './service/product-variant/product-variant.service';
+import { ProductAttributeController } from './controller/product-attribute/product-attribute-controller';
+import { ProductAttributeService } from './service/product-attribute/product-attribute.service';
 
 @Module({
   imports: [
@@ -16,7 +18,11 @@ import { ProductVariantService } from './service/product-variant/product-variant
       },
     }),
   ],
-  controllers: [ProductController, ProductVariantController],
-  providers: [ProductService, ProductVariantService],
+  controllers: [
+    ProductController,
+    ProductVariantController,
+    ProductAttributeController,
+  ],
+  providers: [ProductService, ProductVariantService, ProductAttributeService],
 })
 export class ProductModule {}

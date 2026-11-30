@@ -1,4 +1,4 @@
-import { Transform, Type } from 'class-transformer';
+import { Type } from 'class-transformer';
 import {
   IsArray,
   IsNotEmpty,
@@ -8,6 +8,7 @@ import {
   Matches,
   ValidateNested,
 } from 'class-validator';
+import { Trim } from 'src/shared/common';
 
 export class AttributeDto {
   @IsUUID()
@@ -59,10 +60,4 @@ export class CreateProductVariantDto {
   @ValidateNested({ each: true })
   @Type(() => AttributeDto)
   attributes?: AttributeDto[];
-}
-
-export function Trim() {
-  return Transform(({ value }) =>
-    typeof value === 'string' ? value.trim() : value,
-  );
 }

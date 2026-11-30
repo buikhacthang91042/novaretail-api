@@ -91,6 +91,15 @@ const permissions = [
     description: 'Allow viewing categories',
     isSystem: true,
   },
+  {
+    code: 'productAttribute.read',
+    permissionGroup: 'PRODUCT ATTRIBUTE',
+    module: 'product attribute',
+    action: 'read',
+    name: 'Read product attribute',
+    description: 'Allow read product attribute',
+    isSystem: true,
+  },
 ];
 export async function seedRBAC(prisma: PrismaClient) {
   const adminRole = await prisma.role.upsert({
