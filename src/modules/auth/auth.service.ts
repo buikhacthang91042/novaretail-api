@@ -150,9 +150,27 @@ export class AuthService {
             },
           },
         },
+        employee: {
+          select: {
+            branch: {
+              select: {
+                id: true,
+                code: true,
+                name: true,
+                organization: {
+                  select: {
+                    id: true,
+                    code: true,
+                    name: true,
+                  },
+                },
+              },
+            },
+          },
+        },
       },
     });
-    if (!user) {
+    if (!user || !user.employee?.branch?.organization) {
       throw new UnauthorizedException('Unauthorized');
     }
     const roles = user.userRoles.map((ur) => ur.role.code);
@@ -169,6 +187,16 @@ export class AuthService {
       username: user.username,
       email: user.email,
       status: user.status,
+      organization: {
+        id: user.employee.branch.organization.id,
+        code: user.employee.branch.organization.code,
+        name: user.employee.branch.organization.name,
+      },
+      branch: {
+        id: user.employee.branch.id,
+        code: user.employee.branch.code,
+        name: user.employee.branch.name,
+      },
       roles,
       permissions,
     };
