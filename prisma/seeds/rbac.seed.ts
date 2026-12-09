@@ -127,6 +127,15 @@ const permissions = [
     description: 'Allow update warehouse',
     isSystem: true,
   },
+  {
+    code: 'stock.read',
+    permissionGroup: 'Stock',
+    module: 'stock',
+    action: 'read',
+    name: 'Read stock',
+    description: 'Allow read stock',
+    isSystem: true,
+  },
 ];
 export async function seedRBAC(prisma: PrismaClient) {
   const adminRole = await prisma.role.upsert({

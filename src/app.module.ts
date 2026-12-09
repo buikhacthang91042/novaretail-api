@@ -6,6 +6,7 @@ import { ProductModule } from './modules/products/product.module';
 import { BrandModule } from './modules/brands/brands.module';
 import { CategoriesModule } from './modules/categories/categories.module';
 import { WarehouseModule } from './modules/warehouse/warehouse.module';
+import { StockModule } from './modules/stock/stock.module';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -17,6 +18,7 @@ import { WarehouseModule } from './modules/warehouse/warehouse.module';
     CategoriesModule,
     PrismaModule,
     WarehouseModule,
+    StockModule,
   ],
 })
 export class AppModule {}
