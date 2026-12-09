@@ -5,6 +5,7 @@ import { ConfigModule } from '@nestjs/config';
 import { ProductModule } from './modules/products/product.module';
 import { BrandModule } from './modules/brands/brands.module';
 import { CategoriesModule } from './modules/categories/categories.module';
+import { WarehouseModule } from './modules/warehouse/warehouse.module';
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -15,6 +16,7 @@ import { CategoriesModule } from './modules/categories/categories.module';
     BrandModule,
     CategoriesModule,
     PrismaModule,
+    WarehouseModule,
   ],
 })
 export class AppModule {}

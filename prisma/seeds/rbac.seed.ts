@@ -100,6 +100,33 @@ const permissions = [
     description: 'Allow read product attribute',
     isSystem: true,
   },
+  {
+    code: 'warehouse.read',
+    permissionGroup: 'WAREHOUSE',
+    module: 'warehouse',
+    action: 'read',
+    name: 'Read warehouse',
+    description: 'Allow read warehouse',
+    isSystem: true,
+  },
+  {
+    code: 'warehouse.create',
+    permissionGroup: 'WAREHOUSE',
+    module: 'warehouse',
+    action: 'create',
+    name: 'Create warehouse',
+    description: 'Allow create warehouse',
+    isSystem: true,
+  },
+  {
+    code: 'warehouse.update',
+    permissionGroup: 'WAREHOUSE',
+    module: 'warehouse',
+    action: 'update',
+    name: 'Update warehouse',
+    description: 'Allow update warehouse',
+    isSystem: true,
+  },
 ];
 export async function seedRBAC(prisma: PrismaClient) {
   const adminRole = await prisma.role.upsert({
