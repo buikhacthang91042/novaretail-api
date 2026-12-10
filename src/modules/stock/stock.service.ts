@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { GetListStockDto } from './dto/get-stock-list.dto';
 import { Prisma } from '@prisma/client';
@@ -139,6 +139,80 @@ export class StockService {
         total,
         pageCount: Math.ceil(total / pageSize),
       },
+    };
+  }
+
+  async getStockDetail(id: string, userId: string) {
+    const tenant = await this.tenantContext.getTenantContext(userId);
+    const existingStock = await this.prisma.stock.findUnique({
+      where: {
+        id,
+        deletedAt: null,
+        warehouse: {
+          is: {
+            deletedAt: null,
+            branch: {
+              is: {
+                deletedAt: null,
+                organization: {
+                  is: {
+                    id: tenant.organizationId,
+                  },
+                },
+              },
+            },
+          },
+        },
+        variant: {
+          is: {
+            deletedAt: null,
+            product: {
+              is: {
+                deletedAt: null,
+              },
+            },
+          },
+        },
+      },
+      select: {
+        id: true,
+        quantity: true,
+        reservedQuantity: true,
+        createdAt: true,
+        updatedAt: true,
+        warehouse: {
+          select: {
+            id: true,
+            code: true,
+            name: true,
+          },
+        },
+        variant: {
+          select: {
+            id: true,
+            name: true,
+            sku: true,
+            product: {
+              select: {
+                id: true,
+                code: true,
+                name: true,
+              },
+            },
+          },
+        },
+      },
+    });
+    if (!existingStock) {
+      throw new NotFoundException('Stock Not Found !');
+    }
+    const finalDetail = {
+      ...existingStock,
+      availableQuantity:
+        existingStock.quantity - existingStock.reservedQuantity,
+    };
+    return {
+      data: finalDetail,
     };
   }
 }

@@ -1,4 +1,4 @@
-import { Controller, Get, Query, Req, UseGuards } from '@nestjs/common';
+import { Controller, Get, Param, Query, Req, UseGuards } from '@nestjs/common';
 import { StockService } from './stock.service';
 import { GetListStockDto } from './dto/get-stock-list.dto';
 import { type Request } from 'express';
@@ -16,5 +16,13 @@ export class StockController {
   async getStockList(@Query() query: GetListStockDto, @Req() request: Request) {
     const userId = request.user.sub;
     return this.stockService.getListStock(query, userId);
+  }
+
+  @Get(':id')
+  @UseGuards(AuthGuard, PermissionGuard)
+  @Permissions('stock.read')
+  async getStockDetail(@Param('id') id: string, @Req() request: Request) {
+    const userId = request.user.sub;
+    return this.stockService.getStockDetail(id, userId);
   }
 }
