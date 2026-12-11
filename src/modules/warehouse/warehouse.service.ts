@@ -163,7 +163,7 @@ export class WarehouseService {
     }
   }
 
-  async getWarehouseDetai(id: string, userId: string) {
+  async getWarehouseDetail(id: string, userId: string) {
     const tenant = await this.tenantContext.getTenantContext(userId);
     const warehouseDetail = await this.prisma.warehouse.findFirst({
       where: {

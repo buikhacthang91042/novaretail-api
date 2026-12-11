@@ -46,7 +46,7 @@ export class WarehouseController {
   @Permissions('warehouse.read')
   async getWarehouseDetail(@Param('id') id: string, @Req() request: Request) {
     const userId = request.user.sub;
-    return this.warehouseService.getWarehouseDetai(id, userId);
+    return this.warehouseService.getWarehouseDetail(id, userId);
   }
 
   @Patch(':id')

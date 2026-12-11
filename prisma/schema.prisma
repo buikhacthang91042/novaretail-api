@@ -438,6 +438,13 @@ enum PromotionConditionType {
   MIN_QUANTITY
 }
 
+enum DocumentType {
+  STOCK_ADJUSTMENT
+  STOCK_TRANSFER
+  PURCHASE_RECEIPT
+  SALES_ORDER
+}
+
 model Organization {
   id        String             @id @default(uuid())
   code      String             @unique
@@ -463,6 +470,7 @@ model Organization {
   products          Product[]
   suppliers         Supplier[]
   productAttributes ProductAttribute[]
+  documentSequences DocumentSequence[]
 
   @@index([status])
 }
@@ -486,13 +494,14 @@ model Branch {
   updatedAt      DateTime     @updatedAt
   deletedAt      DateTime?
 
-  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  departments    Department[]
-  employees      Employee[]
-  shifts         Shift[]
-  holidays       Holiday[]
-  payrollPeriods PayrollPeriod[]
-  warehouses     Warehouse[]
+  organization      Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  departments       Department[]
+  employees         Employee[]
+  shifts            Shift[]
+  holidays          Holiday[]
+  payrollPeriods    PayrollPeriod[]
+  warehouses        Warehouse[]
+  documentSequences DocumentSequence[]
 
   @@unique([organizationId, code])
 }
@@ -1458,7 +1467,7 @@ model ProductSupplier {
 model Warehouse {
   id          String          @id @default(uuid())
   branchId    String
-  code        String @unique
+  code        String          @unique
   name        String
   description String?
   status      WarehouseStatus @default(ACTIVE)
@@ -2063,4 +2072,21 @@ model PriceHistory {
   @@index([variantId])
   @@index([effectiveFrom])
   @@index([effectiveTo])
+}
+
+model DocumentSequence {
+  id             String       @id @default(uuid())
+  organizationId String
+  branchId       String
+  documentType   DocumentType
+  prefix         String
+  currentValue   Int
+  paddingLength  Int
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  branch       Branch       @relation(fields: [branchId], references: [id], onDelete: Restrict)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@unique([organizationId, branchId, documentType])
 }
