@@ -136,6 +136,33 @@ const permissions = [
     description: 'Allow read stock',
     isSystem: true,
   },
+  {
+    code: 'stockAdjustment.read',
+    permissionGroup: 'STOCK ADJUSTMENT',
+    module: 'stock adjustment',
+    action: 'read',
+    name: 'Read stock adjustment',
+    description: 'Allow read stock adjustment',
+    isSystem: true,
+  },
+  {
+    code: 'stockAdjustment.create',
+    permissionGroup: 'STOCK ADJUSTMENT',
+    module: 'stock adjustment',
+    action: 'create',
+    name: 'Create stock adjustment',
+    description: 'Allow create stock adjustment',
+    isSystem: true,
+  },
+  {
+    code: 'stockAdjustment.update',
+    permissionGroup: 'STOCK ADJUSTMENT',
+    module: 'stock adjustment',
+    action: 'update',
+    name: 'Update stock adjustment',
+    description: 'Allow update stock adjustment',
+    isSystem: true,
+  },
 ];
 export async function seedRBAC(prisma: PrismaClient) {
   const adminRole = await prisma.role.upsert({

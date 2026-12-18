@@ -153,11 +153,12 @@ export class StockAdjustmentService {
     };
   }
 
-  async createStockAdjustment(body: CreateStockAdjustmentDto, userId) {
+  async createStockAdjustment(body: CreateStockAdjustmentDto, userId: string) {
     const tenant = await this.tenantSerivce.getTenantContext(userId);
     const existingWarehouse = await this.prisma.warehouse.findFirst({
       where: {
         deletedAt: null,
+        status: 'ACTIVE',
         id: body.warehouseId,
         branch: {
           is: {
@@ -229,5 +230,149 @@ export class StockAdjustmentService {
       });
     });
     return createStockAdjustment;
+  }
+
+  async confirmStockAdjustment(id: string, userId: string) {
+    const tenant = await this.tenantSerivce.getTenantContext(userId);
+    const confirmAdjustment = await this.prisma.$transaction(async (tx) => {
+      const existingStockAdjustment = await tx.stockAdjustment.findFirst({
+        where: {
+          id,
+          deletedAt: null,
+          warehouse: {
+            is: {
+              deletedAt: null,
+              status: 'ACTIVE',
+              branch: {
+                is: {
+                  id: tenant.branchId,
+                  deletedAt: null,
+                  organization: {
+                    is: {
+                      id: tenant.organizationId,
+                      deletedAt: null,
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+        select: {
+          id: true,
+          status: true,
+          warehouseId: true,
+          adjustedBy: true,
+          stockAdjustmentItems: {
+            select: {
+              id: true,
+              variantId: true,
+              systemQuantity: true,
+              adjustmentQuantity: true,
+            },
+          },
+        },
+      });
+      if (!existingStockAdjustment) {
+        throw new NotFoundException('Adjustment Not Found.');
+      }
+      if (existingStockAdjustment.status !== 'DRAFT') {
+        throw new BadRequestException('Adjustment Is Not DRAFT');
+      }
+
+      const existingEmployee = await tx.employee.findFirst({
+        where: {
+          deletedAt: null,
+          status: 'ACTIVE',
+          user: {
+            id: userId,
+          },
+          branch: {
+            is: {
+              id: tenant.branchId,
+              deletedAt: null,
+            },
+          },
+        },
+        select: {
+          id: true,
+        },
+      });
+
+      if (!existingEmployee) {
+        throw new NotFoundException('Employee Not Found.');
+      }
+
+      const currentStock = await tx.stock.findMany({
+        where: {
+          deletedAt: null,
+          warehouseId: existingStockAdjustment.warehouseId,
+          variantId: {
+            in: existingStockAdjustment.stockAdjustmentItems.map(
+              (item) => item.variantId,
+            ),
+          },
+        },
+      });
+
+      for (const item of existingStockAdjustment.stockAdjustmentItems) {
+        const existingStock = currentStock.find(
+          (stock) => item.variantId === stock.variantId,
+        );
+        if (!existingStock) {
+          throw new NotFoundException('Stock Not Found.');
+        }
+        if (existingStock.quantity !== item.systemQuantity) {
+          throw new BadRequestException('Stock quantity has changed.');
+        }
+        if (item.adjustmentQuantity === 0) continue;
+        const update = await tx.stock.updateMany({
+          where: {
+            id: existingStock.id,
+            quantity: item.systemQuantity,
+          },
+          data: {
+            quantity: item.systemQuantity + item.adjustmentQuantity,
+          },
+        });
+        if (update.count !== 1) {
+          throw new BadRequestException('Stock Quantity Has Changed.');
+        }
+        await tx.stockMovement.create({
+          data: {
+            stockId: existingStock.id,
+            quantity: item.adjustmentQuantity,
+            type: 'ADJUSTMENT',
+            balanceAfter: item.systemQuantity + item.adjustmentQuantity,
+            createdBy: userId,
+          },
+        });
+      }
+
+      const updatedStockAdjustmentStatus = await tx.stockAdjustment.updateMany({
+        where: {
+          id: existingStockAdjustment.id,
+          status: 'DRAFT',
+          deletedAt: null,
+        },
+        data: {
+          status: 'COMPLETED',
+          adjustedAt: new Date(),
+          adjustedBy: existingEmployee.id,
+        },
+      });
+      if (updatedStockAdjustmentStatus.count !== 1) {
+        throw new BadRequestException('Adjustment Is Not DRAFT.');
+      }
+      const stockAdjustment = await tx.stockAdjustment.findFirst({
+        where: {
+          id: existingStockAdjustment.id,
+          deletedAt: null,
+          status: 'COMPLETED',
+        },
+      });
+      return stockAdjustment;
+    });
+    return confirmAdjustment;
   }
 }

@@ -5,6 +5,13 @@ import { Pool } from 'pg';
 
 import { seedProducts } from './seeds/product.seed';
 import { seedRBAC } from './seeds/rbac.seed';
+import { seedOrganization } from './seeds/organization.seed';
+import { seedCatalog } from './seeds/catalog.seed';
+import { seedInventory } from './seeds/inventory.seed';
+import { seedSales } from './seeds/sales.seed';
+import { seedStockAdjustments } from './seeds/stock-adjustment.seed';
+import { seedHR } from './seeds/hr.seed';
+import { seedAuth } from './seeds/auth.seed';
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
 }); // tạo connection pool tới Postgres SQL
@@ -16,6 +23,13 @@ const prisma = new PrismaClient({
 async function main() {
   await seedRBAC(prisma);
   await seedProducts(prisma);
+  await seedOrganization(prisma);
+  await seedCatalog(prisma);
+  await seedInventory(prisma);
+  await seedSales(prisma);
+  await seedStockAdjustments(prisma);
+  await seedHR(prisma);
+  await seedAuth(prisma);
 }
 
 main()
